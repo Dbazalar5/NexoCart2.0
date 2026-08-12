@@ -1,0 +1,50 @@
+import express from "express";
+import cookieParser from "cookie-parser";
+import passport from "passport";
+import { getConfig } from "./config/env.js";
+import { createMailer } from "./config/mailer.js";
+import { configurePassport } from "./config/passport.js";
+import { UserDAO } from "./dao/user.dao.js";
+import { EventDAO } from "./dao/event.dao.js";
+import { TicketDAO } from "./dao/ticket.dao.js";
+import { UserRepository } from "./repositories/user.repository.js";
+import { EventRepository } from "./repositories/event.repository.js";
+import { TicketRepository } from "./repositories/ticket.repository.js";
+import { SessionService } from "./services/session.service.js";
+import { EventService } from "./services/event.service.js";
+import { TicketService } from "./services/ticket.service.js";
+import { SessionController } from "./controllers/session.controller.js";
+import { EventController } from "./controllers/event.controller.js";
+import { TicketController } from "./controllers/ticket.controller.js";
+import { sessionRouter } from "./routes/session.router.js";
+import { eventRouter } from "./routes/event.router.js";
+import { ticketRouter } from "./routes/ticket.router.js";
+import { errorHandler, notFound } from "./middlewares/error-handler.js";
+
+export function createApp(dependencies = {}) {
+  const config = dependencies.config || getConfig();
+  const users = dependencies.userRepository || new UserRepository(new UserDAO());
+  const events = dependencies.eventRepository || new EventRepository(new EventDAO());
+  const tickets = dependencies.ticketRepository || new TicketRepository(new TicketDAO());
+  const mailer = dependencies.mailer || createMailer(config.mail);
+  const sessionService = new SessionService(users);
+  const eventService = new EventService(events);
+  const ticketService = new TicketService(tickets, eventService, mailer);
+  configurePassport(passport, sessionService, config.jwtSecret);
+
+  const app = express();
+  app.disable("x-powered-by");
+  app.use(express.json());
+  app.use(cookieParser());
+  app.use(passport.initialize());
+  app.get("/health", (_req, res) => res.json({ status: "success", service: "eventhub-api" }));
+  const sessionController = new SessionController(config);
+  const eventController = new EventController(eventService);
+  const ticketController = new TicketController(ticketService);
+  app.use("/api/sessions", sessionRouter(sessionController));
+  app.use("/api/events", eventRouter(eventController, ticketController));
+  app.use("/api/tickets", ticketRouter(ticketController));
+  app.use(notFound);
+  app.use(errorHandler);
+  return app;
+}

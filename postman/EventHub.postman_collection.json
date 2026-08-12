@@ -1,0 +1,18 @@
+{
+  "info": { "name": "EventHub API - Flujo completo", "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json" },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8080" },
+    { "key": "eventId", "value": "" },
+    { "key": "ticketId", "value": "" }
+  ],
+  "item": [
+    { "name": "01 Register user", "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\"first_name\":\"Ana\",\"last_name\":\"Perez\",\"email\":\"ana@eventhub.test\",\"password\":\"Segura123!\",\"role\":\"admin\"}" }, "url": "{{baseUrl}}/api/sessions/register" } },
+    { "name": "02 Login user", "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\"email\":\"ana@eventhub.test\",\"password\":\"Segura123!\"}" }, "url": "{{baseUrl}}/api/sessions/login" } },
+    { "name": "03 Current", "request": { "method": "GET", "url": "{{baseUrl}}/api/sessions/current" } },
+    { "name": "04 Events paginated", "request": { "method": "GET", "url": "{{baseUrl}}/api/events?status=published&page=1&limit=5&sortBy=date&order=asc" } },
+    { "name": "05 Create ticket", "event": [{ "listen": "test", "script": { "exec": ["const data=pm.response.json(); if(data.payload) pm.collectionVariables.set('ticketId',data.payload.id);"] } }], "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\"quantity\":1}" }, "url": "{{baseUrl}}/api/events/{{eventId}}/tickets" } },
+    { "name": "06 My tickets", "request": { "method": "GET", "url": "{{baseUrl}}/api/tickets/my-tickets" } },
+    { "name": "07 Cancel ticket", "request": { "method": "PATCH", "url": "{{baseUrl}}/api/tickets/{{ticketId}}/cancel" } },
+    { "name": "08 Logout", "request": { "method": "POST", "url": "{{baseUrl}}/api/sessions/logout" } }
+  ]
+}

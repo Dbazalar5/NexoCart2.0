@@ -1,6 +1,6 @@
 # Checklist antes de enviar a Ticher
 
-- [ ] El repositorio `https://github.com/Dbazalar5/NexoCart` es público.
+- [ ] El repositorio `https://github.com/Dbazalar5/NexoCart2.0` es público.
 - [ ] Los archivos del proyecto están en la raíz del repositorio, no dentro de otra carpeta.
 - [ ] No se subieron `.env`, `node_modules`, contraseñas ni credenciales SMTP.
 - [ ] MongoDB o MongoDB Atlas está disponible y `MONGO_URL` funciona.

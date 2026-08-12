@@ -15,8 +15,8 @@ API REST para una plataforma de eventos. Permite registrar usuarios, autenticar 
 ## Instalación
 
 ```bash
-git clone https://github.com/Dbazalar5/NexoCart.git
-cd NexoCart
+git clone https://github.com/Dbazalar5/NexoCart2.0.git
+cd NexoCart2.0
 npm install
 cp .env.example .env
 npm start
